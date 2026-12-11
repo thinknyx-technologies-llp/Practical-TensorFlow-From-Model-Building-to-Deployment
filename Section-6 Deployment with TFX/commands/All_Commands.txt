@@ -1,0 +1,124 @@
+#=====================================
+# Connecting to AWS EC2 server via ssh
+#=====================================
+
+ssh -i <.pem file_location> ubuntu@<YOUR_PUBLIC_IPV4_ADDRESS>
+
+#===================================================
+# Command to add the ubuntu user to the docker group
+#===================================================
+
+sudo usermod -aG docker ubuntu 
+
+#==============================
+# Activate new group membership
+#==============================
+
+sudo usermod -aG docker ubuntu 
+
+#=========================
+# Check the Docker version
+#=========================
+
+docker --version
+
+#=================================
+# Check the Docker Compose version
+#=================================
+
+docker compose version
+
+#=========================
+# Transfer ZIP file to EC2 
+#=========================
+
+scp -i tf-deployment.pem "C:\path\to\mnist_model.zip" ubuntu@<PUBLIC_IPV4_ADDRESS>:/home/ubuntu 
+
+#===============================
+# List all files and directories
+#===============================
+
+ls
+
+#=====================
+# Create the directory
+#=====================
+
+sudo mkdir -p /mnist-model/models/mnist 
+
+#======================
+# Install unzip utility
+#======================
+
+sudo apt install unzip
+
+#=========================
+# Update the package index
+#=========================
+
+sudo apt update 
+
+#========================================
+# Extract ZIP archive using unzip utility
+#========================================
+
+sudo unzip -o <YOUR_ZIP_FILE_LOCATION> -d <YOUR_EXTRACTION_LOCATION_WITH_CORRECT_DIRECTORY_STRUCTURE>
+
+example: sudo unzip -o mnist_model.zip -d /mnist-model/models/mnist
+
+#============================================
+# Switch back to home directory on EC2 server
+#============================================
+
+cd ~ 
+
+#============================================
+# Starting the TensorFlow Serving
+#============================================
+
+docker run -t --rm -p 8501:8501 -v <LOCATION_OF_MODEL_DIRECTORY_ON_EC2_HOST:LOCATION_WHERE_DIRECTORY_IS_ACCESSIBLE_INSIDE_CONTAINER.> -e MODEL_NAME=<YOUR_MODEL_NAME> Tensorflow/serving & 
+
+example: docker run -t --rm -p 8501:8501 -v "/home/ubuntu/mnist-model/models/mnist:/models/mnist:ro" -e MODEL_NAME=mnist Tensorflow/serving & 
+
+#===================================
+# Check status of our deployed model
+#===================================
+
+curl http://localhost:8501/v1/models/<YOUR_MODEL_NAME>
+
+example: curl http://localhost:8501/v1/models/mnist
+
+
+#=========================
+# Install Python libraries
+#=========================
+
+sudo apt install -y python3-pil python3-numpy
+
+#==============================
+# Create Python file using Nano
+#==============================
+
+nano <FILE_NAME.py>
+
+example: nano prepare.py 
+
+#================
+# Run Python file
+#================
+
+python3 <FILE_NAME.py>
+
+example: python3 prepare.py
+
+#=======================================================
+# curl command to query deployed model using Predict API
+#=======================================================
+
+curl -X POST http://localhost:8501/v1/models/mnist:predict -H "Content-Type: application/json" -d @<YOUR_INSTANCES_JSON_FILE_LOCATION>
+
+example: curl -X POST http://localhost:8501/v1/models/mnist:predict -H "Content-Type: application/json" -d @/home/ubuntu/mnist_request.json 
+
+
+
+

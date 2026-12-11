@@ -1,0 +1,30 @@
+#====================================
+# Creating python Virtual Environment
+#====================================
+
+python -m venv .venv
+
+#======================================
+# Activating python Virtual Environment
+#======================================
+
+.\.venv\Scripts\activate
+
+#==============================
+# Installing TensorFlow package
+#==============================
+
+pip install tensorflow
+
+#=========================
+# Check TensorFlow version
+#=========================
+
+pip show tensorflow
+
+#=================
+# Run test.py file
+#=================
+
+python .\test.py
+
